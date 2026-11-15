@@ -8,6 +8,18 @@ vscodesoundbellextension Wiki へようこそ。
 |---|---|---|---|
 | [リモートのCopilot通知をローカル音声に中継](https://github.com/kkamegawa/vscodesoundbellextension/wiki/local-ui-extension-kind_ja) | 2026-11-15 | [Issue #26](https://github.com/kkamegawa/vscodesoundbellextension/issues/26) | [English](https://github.com/kkamegawa/vscodesoundbellextension/wiki/local-ui-extension-kind) |
 
+## Marketplace 復旧
+
+以前の Local Audio Host 拡張機能
+`KazushiKamegawa.sound-notifier-audio-client` はVS Code Marketplaceから削除され、
+復元できないため、後継拡張を
+`KazushiKamegawa.sound-notifier-local-audio-hostex` として再公開できるように
+しました。メイン拡張とLocal Audio Hostのバージョンはどちらも `1.0.1` で、
+メイン拡張は新しいIDを依存先として参照します。
+
+- 追跡: [Issue #90](https://github.com/kkamegawa/vscodesoundbellextension/issues/90)
+- 実装: [PR #91](https://github.com/kkamegawa/vscodesoundbellextension/pull/91)
+
 ## コード品質と静的解析
 
 | 計画 | 日付 | 追跡 | English |
