@@ -6,7 +6,7 @@ vscodesoundbellextension Wiki へようこそ。
 
 | 計画 | 日付 | 追跡 | English |
 |---|---|---|---|
-| [サウンド通知拡張をローカル UI Extension Host で実行](https://github.com/kkamegawa/vscodesoundbellextension/wiki/local-ui-extension-kind_ja) | 2026-11-15 | [Issue #26](https://github.com/kkamegawa/vscodesoundbellextension/issues/26) | [English](https://github.com/kkamegawa/vscodesoundbellextension/wiki/local-ui-extension-kind) |
+| [リモートのCopilot通知をローカル音声に中継](https://github.com/kkamegawa/vscodesoundbellextension/wiki/local-ui-extension-kind_ja) | 2026-11-15 | [Issue #26](https://github.com/kkamegawa/vscodesoundbellextension/issues/26) | [English](https://github.com/kkamegawa/vscodesoundbellextension/wiki/local-ui-extension-kind) |
 
 ## コード品質と静的解析
 

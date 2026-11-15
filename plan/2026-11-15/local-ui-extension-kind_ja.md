@@ -1,10 +1,10 @@
-# サウンド通知拡張をローカル UI Extension Host で実行
+# リモートのCopilot通知をローカル音声に中継
 
 [English](https://github.com/kkamegawa/vscodesoundbellextension/wiki/local-ui-extension-kind)
 
 ## 概要
 
-リモートワークスペースでもサウンド通知拡張をローカル UI extension host で実行し、ユーザーのマシンで音を再生します。既存の Copilot hook 監視もローカルに保ちます。リモート側だけで発生する hook 通知は Remote SSH と WSL での検証時に確認します。その通知を中継する仕組みはこの計画の対象外です。
+Copilotの完了検知をエージェントの実行環境に置いたまま、SSH接続中も有効にします。完了イベントをUI extensionに中継し、ユーザーのローカルマシンで音を再生します。
 
 ## トラッキング
 
@@ -14,28 +14,29 @@
 
 ## 背景
 
-Issue #26 では、Remote SSH または WSL のウィンドウで拡張がリモートホスト上で動作し、システム音声コマンドがユーザーのローカル音声デバイスに届かない問題が報告されています。現在のマニフェストには拡張の実行場所が宣言されていません。サウンドプレイヤーは extension host 上でプラットフォームのコマンドを実行し、Copilot monitor は `COPILOT_HOME` またはホストユーザーの `.copilot` ディレクトリを読み取ります。
+Issue #26では、リモートextension hostで実行されるシステム音声コマンドが、ユーザーのローカル音声デバイスに届かない問題が報告されています。添付画像では、完了イベントを拡張が受け取り、VS Codeのエラートーストを表示できています。しかし`showErrorMessage()`は音声再生を保証しません。拡張全体をUI hostへ移すと、hook monitorもリモートのCopilot実行環境やシグナルファイルから離れてしまいます。
 
 ## 設計
 
-`package.json` に `"extensionKind": ["ui"]` を追加します。これによりリモート構成ではローカル UI extension host が選択されます。サウンド再生プロセスとユーザーレベルの hook 監視がローカルマシン上で動作します。拡張は現在 workspace file API を使用しないため、リモート workspace host で実行する必要はありません。
+既存のサウンド通知拡張をworkspace extensionとして維持し、Copilot hookのインストールとシグナル監視をCopilot agent hookの実行環境で行います。`extensionKind: ["ui"]`と`"api": "none"`を指定した小さなcompanion extensionを追加します。この拡張がローカル音声を再生するコマンドを登録します。workspace extensionからcompanionを`extensionDependencies`で参照し、有効な完了シグナルの後に`vscode.commands.executeCommand()`でコマンドを呼び出します。ローカル再生を利用できない場合は、既存のトースト表示をフォールバックとして残します。
 
-拡張はローカル音声出力に依存するため、`ui` のみを指定します。Copilot の `agentStop` hook がリモートホスト上だけで動作する場合、その通知はローカル monitor に届きません。リモートからローカルへの通知中継には別途設計が必要です。
+2つの拡張を別々のVSIXとしてパッケージし、CIで両方をビルドします。同じリリースバージョンで両方をリリース成果物に含め、公開することで、VS CodeがUI側の依存拡張をインストールできます。既存のサウンド設定はローカル再生コンポーネントからも利用できるようにします。
 
 参考資料:
 
-- [拡張マニフェスト](https://code.visualstudio.com/api/references/extension-manifest) — `extensionKind` フィールドと `ui`／`workspace` の値を定義します。
-- [Extension Host](https://code.visualstudio.com/api/advanced-topics/extension-host) — ローカルとリモートの extension host を説明します。
-- [Remote Development using SSH](https://code.visualstudio.com/docs/remote/ssh) — リモートウィンドウでローカル拡張を実行する方法を説明します。
+- [Supporting Remote Development](https://code.visualstudio.com/api/advanced-topics/remote-extensions) — リモート子プロセス、クライアント側に表示される通知、extension host間の非同期コマンド通信を説明します。
+- [拡張マニフェスト](https://code.visualstudio.com/api/references/extension-manifest) — `extensionKind`と`extensionDependencies`を定義します。
+- [Issue #26](https://github.com/kkamegawa/vscodesoundbellextension/issues/26) — Remote SSHおよびWSLで音が鳴らない問題を報告しています。
 
 ## 実装フェーズ
 
-1. 拡張マニフェストで `extensionKind: ["ui"]` を宣言します。
-2. マニフェストを検証し、Remote SSH と WSL で拡張の実行場所とサウンド動作を確認します。
+1. Copilot hook monitorと完了シグナル処理をworkspace extensionに残し、有効な完了通知とテスト音の要求をUI companionのコマンドへ転送します。
+2. UI companion extension、ローカル音声コマンド、依存関係メタデータ、両VSIX向けのパッケージ・リリース処理を追加します。
+3. コマンド転送、companionの再生動作、依存拡張ID、両方のパッケージ出力をテストします。
 
 ## 検証
 
-- `package.json` を解析し、`extensionKind` が正確に `["ui"]` であることを確認します。
-- Remote SSH と WSL のウィンドウで、拡張が Local - Installed／ローカル UI extension host 側で有効になることを確認します。
-- テスト音を再生し、ローカルマシンから聞こえることを確認します。
-- 既存の Copilot hook をローカルにインストールし、完了通知を受信できることを確認します。hook がリモート側だけで動く場合は、その制約を記録します。リモート通知の中継はこの計画に含みません。
+- 両パッケージのlint、TypeScriptコンパイル、拡張機能テストを実行します。
+- Developer: Show Running Extensionsで、workspace extensionがSSH先、companionがローカルUI extension hostで動作することを確認します。
+- リモートの`agentStop`通知がローカル再生コマンドを呼び出し、クライアント側で音を鳴らすことを確認します。テスト音も同じ経路で確認します。
+- CIとリリース処理でバージョンの揃った2つのVSIXが生成され、workspace VSIXが正しいUI companion IDを参照することを確認します。
