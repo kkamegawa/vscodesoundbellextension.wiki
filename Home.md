@@ -15,10 +15,14 @@ The original Local Audio Host extension,
 Marketplace and cannot be restored. Its replacement is
 `KazushiKamegawa.sound-notifier-local-audio-hostex`. Both the main extension and
 the Local Audio Host are version `1.0.1`, and the main extension now depends on
-the replacement ID.
+the replacement ID. Because the removed extension also reserves the original
+display name, the replacement display name is
+`Sound Notifier Local Audio Hostex`.
 
 - Tracking: [Issue #90](https://github.com/kkamegawa/vscodesoundbellextension/issues/90)
 - Implementation: [PR #91](https://github.com/kkamegawa/vscodesoundbellextension/pull/91)
+- Display-name follow-up: [Issue #92](https://github.com/kkamegawa/vscodesoundbellextension/issues/92)
+- Display-name implementation: [PR #93](https://github.com/kkamegawa/vscodesoundbellextension/pull/93)
 
 ## Code Quality & Static Analysis
 
